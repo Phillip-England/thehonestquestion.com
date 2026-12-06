@@ -160,14 +160,14 @@ func TestEgateQuestionRequest(t *testing.T) {
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			t.Error(err)
 		}
-		if body["from"] != "noreply@example.com" || body["to"] != "owner@example.com" || body["reply_to"] != "visitor@example.com" || !strings.Contains(body["text_body"], "A private question") {
+		if len(body) != 1 || !strings.Contains(body["text_body"], "A private question") || !strings.Contains(body["text_body"], "visitor@example.com") {
 			t.Errorf("unexpected body: %+v", body)
 		}
 		sent = true
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer gateway.Close()
-	g := emailGateway{Host: gateway.URL, APIKey: "eg_test", Sender: "noreply@example.com", Recipient: "owner@example.com"}
+	g := emailGateway{Host: gateway.URL, APIKey: "eg_test"}
 	if err := g.sendQuestion(t.Context(), question{Name: "Visitor", Email: "visitor@example.com", Message: "A private question"}, "192.0.2.10"); err != nil || !sent {
 		t.Fatalf("egate send: %v, sent %v", err, sent)
 	}

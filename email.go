@@ -11,12 +11,12 @@ import (
 )
 
 type emailGateway struct {
-	Host, APIKey, Sender, Recipient string
-	Client                          *http.Client
+	Host, APIKey string
+	Client       *http.Client
 }
 
 func (g emailGateway) enabled() bool {
-	return g.Host != "" && g.APIKey != "" && g.Sender != "" && g.Recipient != ""
+	return g.Host != "" && g.APIKey != ""
 }
 
 func (g emailGateway) sendQuestion(ctx context.Context, q question, ip string) error {
@@ -28,10 +28,7 @@ func (g emailGateway) sendQuestion(ctx context.Context, q question, ip string) e
 		from = "Anonymous"
 	}
 	message := fmt.Sprintf("New message from %s\nEmail: %s\n\n%s", from, q.Email, q.Message)
-	payload, err := json.Marshal(map[string]string{
-		"from": g.Sender, "to": g.Recipient, "subject": "The Honest Question: new message",
-		"text_body": message, "reply_to": q.Email,
-	})
+	payload, err := json.Marshal(map[string]string{"text_body": message})
 	if err != nil {
 		return err
 	}
